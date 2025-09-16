@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Ventas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 2px,
+                rgba(255,255,255,0.1) 2px,
+                rgba(255,255,255,0.1) 4px
+            );
+            animation: slide 20s linear infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translateX(-50px); }
+            100% { transform: translateX(50px); }
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInUp 0.6s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .charts-section {
+            padding: 0;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin: 0 auto;       }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .pie-chart-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0 60px 0; /* Aumentado el margen inferior */
+        }
+
+        .pie-chart {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            animation: rotateIn 1.5s ease-out;
+        }
+
+        @keyframes rotateIn {
+            from {
+                transform: rotate(-90deg) scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: rotate(-90deg) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            opacity: 0;
+            animation: fadeIn 0.5s forwards;
+        }
+
+        .legend-item:nth-child(1) { animation-delay: 1.6s; }
+        .legend-item:nth-child(2) { animation-delay: 1.8s; }
+        .legend-item:nth-child(3) { animation-delay: 2s; }
+        .legend-item:nth-child(4) { animation-delay: 2.2s; }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .comparison-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .seller-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transform: scale(0.9);
+            opacity: 0;
+            animation: zoomIn 0.8s forwards;
+        }
+
+        .seller-card.valentina { animation-delay: 0.5s; }
+        .seller-card.rafael { animation-delay: 0.7s; }
+
+        @keyframes zoomIn {
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .seller-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .seller-name.valentina { color: #e74c3c; }
+        .seller-name.rafael { color: #3498db; }
+
+        .seller-amount {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 2s ease-out;
+            animation: progressFill 2s ease-out 1s both;
+        }
+
+        @keyframes progressFill {
+            from { width: 0; }
+        }
+
+        .progress-fill.valentina { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+        .progress-fill.rafael { background: linear-gradient(45deg, #3498db, #2980b9); }
+
+        .method-breakdown {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .method-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            opacity: 0;
+            animation: slideInRight 0.5s forwards;
+        }
+
+        .method-item:nth-child(1) { animation-delay: 2.5s; }
+        .method-item:nth-child(2) { animation-delay: 2.7s; }
+        .method-item:nth-child(3) { animation-delay: 2.9s; }
+        .method-item:nth-child(4) { animation-delay: 3.1s; }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.4rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .pie-chart-container { width: 200px; height: 200px; }
+            .pie-chart { width: 170px; height: 170px; }
+            .comparison-section { grid-template-columns: 1fr; }
+            .legend { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Dashboard de Ventas</h1>
+            <p>8 - 13 Septiembre 2025</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalVentas">$0</div>
+                <div class="stat-label">Total Ventas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalTransacciones">0</div>
+                <div class="stat-label">Transacciones</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="ticketPromedio">$0</div>
+                <div class="stat-label">Ticket Promedio</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="metodoPrincipal">-</div>
+                <div class="stat-label">Método Principal</div>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-container">
+                <div class="chart-title">Métodos de Pago - Valentina</div>
+                <div class="pie-chart-container">
+                    <div class="pie-chart" id="pieChart"></div>
+                </div>
+                <div class="legend" id="legend"></div>
+            </div>
+
+            <div class="comparison-section">
+                <div class="seller-card valentina">
+                    <div class="seller-name valentina">👩‍💼 VALENTINA</div>
+                    <div class="seller-amount">$747,547</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill valentina" style="width: 18.4%"></div>
+                    </div>
+                    <div class="method-breakdown">
+                        <div class="method-item">
+                            <span>💵 Efectivo</span>
+                            <span>$487,482</span>
+                        </div>
+                        <div class="method-item">
+                            <span>🏦 Transferencia</span>
+                            <span>$105,824</span>
+                        </div>
+                        <div class="method-item">
+                            <span>💳 Tarjeta</span>
+                            <span>$116,950</span>
+                        </div>
+                        <div class="method-item">
+                            <span>📱 QR</span>
+                            <span>$37,291</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="seller-card rafael">
+                    <div class="seller-name rafael">👨‍💼 RAFAEL</div>
+                    <div class="seller-amount">$3,314,390</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill rafael" style="width: 81.6%"></div>
+                    </div>
+                    <div class="method-breakdown">
+                        <div class="method-item">
+                            <span>📊 6 Transacciones</span>
+                            <span>Grandes</span>
+                        </div>
+                        <div class="method-item">
+                            <span>📈 Ticket Promedio</span>
+                            <span>$552,398</span>
+                        </div>
+                        <div class="method-item">
+                            <span>🏆 Venta Mayor</span>
+                            <span>$744,610</span>
+                        </div>
+                        <div class="method-item">
+                            <span>💼 Sin Método</span>
+                            <span>Especificado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de ventas
+        const valentina = {
+            efectivo: 487482,
+            transferencia: 105824,
+            tarjeta: 116950,
+            qr: 37291,
+            total: 747547,
+            transacciones: 107
+        };
+
+        const rafael = {
+            total: 3314390,
+            transacciones: 6
+        };
+
+        const totalGeneral = valentina.total + rafael.total;
+        const totalTransacciones = valentina.transacciones + rafael.transacciones;
+
+        // Animación de números
+        function animateNumber(element, finalValue, duration = 2000, prefix = '') {
+            const start = 0;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = start + (finalValue - start) * easeOutCubic(progress);
+                
+                if (prefix === '$') {
+                    element.textContent = prefix + Math.round(current).toLocaleString();
+                } else {
+                    element.textContent = Math.round(current).toLocaleString() + prefix;
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        // Inicializar estadísticas
+        setTimeout(() => {
+            animateNumber(document.getElementById('totalVentas'), totalGeneral, 2000, '$');
+            animateNumber(document.getElementById('totalTransacciones'), totalTransacciones, 1500);
+            animateNumber(document.getElementById('ticketPromedio'), Math.round(totalGeneral / totalTransacciones), 2500, '$');
+            document.getElementById('metodoPrincipal').textContent = 'Efectivo';
+        }, 500);
+
+        // Crear gráfico de torta SVG
+        function createPieChart() {
+            const data = [
+                { label: 'Efectivo', value: valentina.efectivo, color: '#e74c3c' },
+                { label: 'Tarjeta', value: valentina.tarjeta, color: '#3498db' },
+                { label: 'Transferencia', value: valentina.transferencia, color: '#2ecc71' },
+                { label: 'QR', value: valentina.qr, color: '#f39c12' }
+            ];
+
+            const total = data.reduce((sum, item) => sum + item.value, 0);
+            const radius = 100;
+            const centerX = 125;
+            const centerY = 125;
+            
+            const pieChart = document.getElementById('pieChart');
+            const legend = document.getElementById('legend');
+            
+            // Crear SVG
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', '250');
+            svg.setAttribute('height', '250');
+            svg.setAttribute('viewBox', '0 0 250 250');
+            svg.style.transform = 'rotate(-90deg)';
+            
+            let currentAngle = 0;
+            
+            // Crear segmentos de la torta
+            data.forEach((item, index) => {
+                const percentage = (item.value / total) * 100;
+                const angle = (item.value / total) * 360;
+                
+                const startAngle = currentAngle * (Math.PI / 180);
+                const endAngle = (currentAngle + angle) * (Math.PI / 180);
+                
+                const x1 = centerX + radius * Math.cos(startAngle);
+                const y1 = centerY + radius * Math.sin(startAngle);
+                const x2 = centerX + radius * Math.cos(endAngle);
+                const y2 = centerY + radius * Math.sin(endAngle);
+                
+                const largeArcFlag = angle > 180 ? 1 : 0;
+                
+                const pathData = [
+                    `M ${centerX} ${centerY}`,
+                    `L ${x1} ${y1}`,
+                    `A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
+                    'Z'
+                ].join(' ');
+                
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', pathData);
+                path.setAttribute('fill', item.color);
+                path.setAttribute('stroke', '#fff');
+                path.setAttribute('stroke-width', '2');
+                path.style.opacity = '0';
+                path.style.animation = `fadeInSegment 0.8s ease-out ${index * 0.3 + 1}s both`;
+                
+                svg.appendChild(path);
+                
+                // Crear elemento de leyenda
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item';
+                legendItem.innerHTML = `
+                    <div class="legend-color" style="background-color: ${item.color}"></div>
+                    <span>${item.label}: ${item.value.toLocaleString()} (${percentage.toFixed(1)}%)</span>
+                `;
+                legend.appendChild(legendItem);
+                
+                currentAngle += angle;
+            });
+            
+            pieChart.appendChild(svg);
+        }
+
+        // Agregar animación para segmentos SVG
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInSegment {
+                from {
+                    opacity: 0;
+                    transform: scale(0);
+                }
+                to {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Inicializar gráfico después de un delay
+        setTimeout(createPieChart, 1000);
+    </script>
+</body>
+</html>
